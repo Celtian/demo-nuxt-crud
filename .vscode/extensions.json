@@ -2,6 +2,7 @@
   "recommendations": [
     "Vue.volar",
     "Nuxtr.nuxtr-vscode",
+    "dbaeumer.vscode-eslint",
     "esbenp.prettier-vscode"
   ]
 }
