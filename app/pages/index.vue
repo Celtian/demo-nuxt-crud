@@ -5,7 +5,6 @@ const { deletePost, listPosts } = usePosts()
 const { t } = useLocale()
 const page = shallowRef(1)
 const limit = shallowRef(5)
-const openMenuPostId = shallowRef<number | null>(null)
 const postPendingDelete = shallowRef<Post | null>(null)
 const isDeleting = shallowRef(false)
 const deleteError = shallowRef('')
@@ -69,18 +68,9 @@ function goToNextPage() {
   page.value += 1
 }
 
-function toggleMenu(postId: number) {
-  openMenuPostId.value = openMenuPostId.value === postId ? null : postId
-}
-
-function closeMenu() {
-  openMenuPostId.value = null
-}
-
 function openDeleteModal(post: Post) {
   postPendingDelete.value = post
   deleteError.value = ''
-  closeMenu()
 }
 
 function closeDeleteModal() {
@@ -172,85 +162,90 @@ async function confirmDelete() {
                 {{ post.title }}
               </td>
               <td class="px-4 py-4">
-                <div class="relative flex justify-end">
-                  <button
-                    :aria-expanded="openMenuPostId === post.id"
-                    :aria-label="t('actions.openMenu')"
-                    class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-transparent text-2xl leading-none text-slate-600 transition hover:border-slate-300 hover:bg-white hover:text-slate-950 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-200"
-                    type="button"
-                    @click="toggleMenu(post.id)"
-                  >
-                    ⋮
-                  </button>
-
-                  <div
-                    v-if="openMenuPostId === post.id"
-                    class="absolute right-0 top-11 z-20 w-44 overflow-hidden rounded-md border border-slate-200 bg-white py-2 text-left shadow-lg"
-                  >
-                    <NuxtLink
-                      class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
-                      :to="`/${post.id}`"
-                      @click="closeMenu"
-                    >
-                      <span
-                        class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-800 text-xs font-semibold text-white"
+                <div class="flex justify-end">
+                  <UiDropdownMenu>
+                    <template #trigger="{ isOpen, toggle }">
+                      <button
+                        :aria-expanded="isOpen"
+                        :aria-label="t('actions.openMenu')"
+                        class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-transparent text-2xl leading-none text-slate-600 transition hover:border-slate-300 hover:bg-white hover:text-slate-950 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-200"
+                        type="button"
+                        @click="toggle"
                       >
-                        i
-                      </span>
-                      {{ t('actions.detail') }}
-                    </NuxtLink>
-                    <NuxtLink
-                      class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
-                      :to="`/${post.id}/edit`"
-                      @click="closeMenu"
-                    >
-                      <span
-                        class="inline-flex h-5 w-5 items-center justify-center text-slate-800"
+                        ⋮
+                      </button>
+                    </template>
+                    <template #default="{ close }">
+                      <NuxtLink
+                        class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
+                        :to="`/${post.id}`"
+                        @click="close"
                       >
-                        <svg
-                          aria-hidden="true"
-                          class="h-5 w-5"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          viewBox="0 0 24 24"
+                        <span
+                          class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-800 text-xs font-semibold text-white"
                         >
-                          <path d="M12 20h9" />
-                          <path
-                            d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
-                          />
-                        </svg>
-                      </span>
-                      {{ t('actions.edit') }}
-                    </NuxtLink>
-                    <button
-                      class="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
-                      type="button"
-                      @click="openDeleteModal(post)"
-                    >
-                      <span
-                        class="inline-flex h-5 w-5 items-center justify-center text-slate-800"
+                          i
+                        </span>
+                        {{ t('actions.detail') }}
+                      </NuxtLink>
+                      <NuxtLink
+                        class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
+                        :to="`/${post.id}/edit`"
+                        @click="close"
                       >
-                        <svg
-                          aria-hidden="true"
-                          class="h-5 w-5"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          viewBox="0 0 24 24"
+                        <span
+                          class="inline-flex h-5 w-5 items-center justify-center text-slate-800"
                         >
-                          <path d="M3 6h18" />
-                          <path d="M8 6V4h8v2" />
-                          <path d="M19 6l-1 14H6L5 6" />
-                        </svg>
-                      </span>
-                      {{ t('actions.delete') }}
-                    </button>
-                  </div>
+                          <svg
+                            aria-hidden="true"
+                            class="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="M12 20h9" />
+                            <path
+                              d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+                            />
+                          </svg>
+                        </span>
+                        {{ t('actions.edit') }}
+                      </NuxtLink>
+                      <button
+                        class="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
+                        type="button"
+                        @click="
+                          () => {
+                            close()
+                            openDeleteModal(post)
+                          }
+                        "
+                      >
+                        <span
+                          class="inline-flex h-5 w-5 items-center justify-center text-slate-800"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="M3 6h18" />
+                            <path d="M8 6V4h8v2" />
+                            <path d="M19 6l-1 14H6L5 6" />
+                          </svg>
+                        </span>
+                        {{ t('actions.delete') }}
+                      </button>
+                    </template>
+                  </UiDropdownMenu>
                 </div>
               </td>
             </tr>
