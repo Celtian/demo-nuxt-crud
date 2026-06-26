@@ -12,6 +12,7 @@
     "email": "dominik.hladik@seznam.cz",
     "url": "https://github.com/Celtian"
   },
+  "license": "MIT",
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
