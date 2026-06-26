@@ -4,17 +4,19 @@
 
     <header class="sticky top-0 z-10 border-b border-slate-200 bg-white">
       <div class="mx-auto flex max-w-6xl items-center px-6 py-4">
-        <a
+        <NuxtLink
           class="text-lg font-semibold text-slate-950 transition hover:text-sky-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-600"
-          href="/"
+          to="/"
         >
           CRUD Demo
-        </a>
+        </NuxtLink>
       </div>
     </header>
 
-    <main class="flex-1">
-      <NuxtWelcome />
+    <main class="flex-1 bg-slate-50">
+      <div class="mx-auto max-w-6xl px-6 py-8">
+        <NuxtPage />
+      </div>
     </main>
 
     <footer class="border-t border-slate-200">
