@@ -3,6 +3,7 @@
     "backToDetail": "Back to detail",
     "backToPosts": "Back to posts",
     "cancel": "Cancel",
+    "clearQueryParams": "Clear",
     "createPost": "Create post",
     "delete": "Delete",
     "detail": "Detail",
@@ -70,6 +71,7 @@
   "table": {
     "actions": "Actions",
     "body": "Body",
+    "empty": "No posts found.",
     "id": "ID",
     "title": "Title"
   }

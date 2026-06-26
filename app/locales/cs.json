@@ -3,6 +3,7 @@
     "backToDetail": "Zpět na detail",
     "backToPosts": "Zpět na příspěvky",
     "cancel": "Zrušit",
+    "clearQueryParams": "Vymazat",
     "createPost": "Vytvořit příspěvek",
     "delete": "Smazat",
     "detail": "Detail",
@@ -70,6 +71,7 @@
   "table": {
     "actions": "Akce",
     "body": "Obsah",
+    "empty": "Nebyly nalezeny žádné příspěvky.",
     "id": "ID",
     "title": "Název"
   }

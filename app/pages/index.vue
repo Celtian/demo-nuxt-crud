@@ -1,15 +1,30 @@
 <script setup lang="ts">
 import type { Post } from '~/composables/usePosts'
 
+type QueryValue = string | null | (string | null)[] | undefined
+type PostsQueryParams = {
+  pageIndex?: string
+  pageSize?: string
+  query?: string
+}
+
+const defaultPage = 1
+const defaultLimit = 5
+const pageSizeOptions = [5, 10, 25, 50]
+
 const { deletePost, listPosts } = usePosts()
 const { t } = useLocale()
-const page = shallowRef(1)
-const limit = shallowRef(5)
-const search = shallowRef('')
-const debouncedSearch = shallowRef('')
+const route = useRoute()
+const router = useRouter()
+const page = shallowRef(readPageIndex(route.query.pageIndex))
+const limit = shallowRef(readPageSize(route.query.pageSize))
+const initialSearch = readSearchQuery(route.query.query)
+const search = shallowRef(initialSearch)
+const debouncedSearch = shallowRef(initialSearch)
 const postPendingDelete = shallowRef<Post | null>(null)
 const isDeleting = shallowRef(false)
 const deleteError = shallowRef('')
+const isSyncingFromRoute = shallowRef(false)
 let searchDebounce: ReturnType<typeof setTimeout> | undefined
 const {
   data: postList,
@@ -42,11 +57,17 @@ const lastItem = computed(() =>
 )
 const canGoPrevious = computed(() => page.value > 1)
 const canGoNext = computed(() => page.value < totalPages.value)
-const pageSizeOptions = [5, 10, 25, 50]
 const pageSizeSelectOptions = pageSizeOptions.map((pageSize) => ({
   label: String(pageSize),
   value: pageSize
 }))
+const hasQueryParams = computed(
+  () =>
+    page.value !== defaultPage ||
+    limit.value !== defaultLimit ||
+    debouncedSearch.value !== '' ||
+    Object.keys(route.query).length > 0
+)
 const skeletonRows = computed(() =>
   Array.from({ length: limit.value }, (_, index) => index)
 )
@@ -54,6 +75,77 @@ const skeletonRows = computed(() =>
 useHead({
   title: computed(() => `${t('pages.posts.title')} | ${t('app.name')}`)
 })
+
+function readFirstQueryValue(value: QueryValue) {
+  return Array.isArray(value) ? value[0] : value
+}
+
+function readPositiveInteger(value: QueryValue, fallback: number) {
+  const parsedValue = Number(readFirstQueryValue(value))
+
+  return Number.isInteger(parsedValue) && parsedValue > 0
+    ? parsedValue
+    : fallback
+}
+
+function readPageIndex(value: QueryValue) {
+  return readPositiveInteger(value, defaultPage)
+}
+
+function readPageSize(value: QueryValue) {
+  const pageSize = readPositiveInteger(value, defaultLimit)
+
+  return pageSizeOptions.includes(pageSize) ? pageSize : defaultLimit
+}
+
+function readSearchQuery(value: QueryValue) {
+  return readFirstQueryValue(value)?.trim() ?? ''
+}
+
+function buildRouteQuery(): PostsQueryParams {
+  const nextQuery: PostsQueryParams = {}
+
+  if (limit.value !== defaultLimit) {
+    nextQuery.pageSize = String(limit.value)
+  }
+
+  if (debouncedSearch.value) {
+    nextQuery.query = debouncedSearch.value
+  }
+
+  if (page.value !== defaultPage) {
+    nextQuery.pageIndex = String(page.value)
+  }
+
+  return nextQuery
+}
+
+function shouldReplaceRouteQuery(nextQuery: PostsQueryParams) {
+  const currentKeys = Object.keys(route.query)
+  const nextKeys = Object.keys(nextQuery)
+
+  if (currentKeys.length !== nextKeys.length) {
+    return true
+  }
+
+  return nextKeys.some((key) => {
+    const queryKey = key as keyof PostsQueryParams
+
+    return readFirstQueryValue(route.query[queryKey]) !== nextQuery[queryKey]
+  })
+}
+
+function syncRouteQuery() {
+  if (!import.meta.client) {
+    return
+  }
+
+  const nextQuery = buildRouteQuery()
+
+  if (shouldReplaceRouteQuery(nextQuery)) {
+    void router.replace({ query: nextQuery })
+  }
+}
 
 function goToPreviousPage() {
   if (!canGoPrevious.value) {
@@ -64,10 +156,18 @@ function goToPreviousPage() {
 }
 
 watch(limit, () => {
+  if (isSyncingFromRoute.value) {
+    return
+  }
+
   page.value = 1
 })
 
 watch(search, (value) => {
+  if (isSyncingFromRoute.value) {
+    return
+  }
+
   clearTimeout(searchDebounce)
 
   searchDebounce = setTimeout(() => {
@@ -75,6 +175,37 @@ watch(search, (value) => {
     debouncedSearch.value = value.trim()
   }, 300)
 })
+
+watch(
+  [page, limit, debouncedSearch],
+  () => {
+    if (isSyncingFromRoute.value) {
+      return
+    }
+
+    syncRouteQuery()
+  },
+  { immediate: true }
+)
+
+watch(
+  () => route.query,
+  (query) => {
+    const nextPage = readPageIndex(query.pageIndex)
+    const nextLimit = readPageSize(query.pageSize)
+    const nextSearch = readSearchQuery(query.query)
+
+    isSyncingFromRoute.value = true
+    page.value = nextPage
+    limit.value = nextLimit
+    search.value = nextSearch
+    debouncedSearch.value = nextSearch
+
+    nextTick(() => {
+      isSyncingFromRoute.value = false
+    })
+  }
+)
 
 onUnmounted(() => {
   clearTimeout(searchDebounce)
@@ -86,6 +217,19 @@ function goToNextPage() {
   }
 
   page.value += 1
+}
+
+function clearQueryParams() {
+  clearTimeout(searchDebounce)
+
+  page.value = defaultPage
+  limit.value = defaultLimit
+  search.value = ''
+  debouncedSearch.value = ''
+
+  if (import.meta.client && Object.keys(route.query).length > 0) {
+    void router.replace({ query: {} })
+  }
 }
 
 function openDeleteModal(post: Post) {
@@ -149,7 +293,7 @@ async function confirmDelete() {
       </UiBaseButton>
     </div>
 
-    <div class="max-w-md">
+    <div class="flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-end">
       <label class="space-y-2">
         <span class="block text-sm font-medium text-slate-700">
           {{ t('search.label') }}
@@ -157,9 +301,18 @@ async function confirmDelete() {
         <UiBaseInput
           v-model="search"
           :placeholder="t('search.placeholder')"
+          class="sm:w-96"
           type="search"
         />
       </label>
+      <UiBaseButton
+        :disabled="!hasQueryParams"
+        type="button"
+        variant="secondary"
+        @click="clearQueryParams"
+      >
+        {{ t('actions.clearQueryParams') }}
+      </UiBaseButton>
     </div>
 
     <div
@@ -210,6 +363,14 @@ async function confirmDelete() {
             </template>
 
             <template v-else>
+              <tr v-if="posts.length === 0" class="h-[104px]">
+                <td
+                  class="px-5 py-4 text-center text-base text-slate-500"
+                  colspan="3"
+                >
+                  {{ t('table.empty') }}
+                </td>
+              </tr>
               <tr v-for="post in posts" :key="post.id" class="h-[100px]">
                 <td class="px-5 py-4 align-middle text-slate-950">
                   <NuxtLink
