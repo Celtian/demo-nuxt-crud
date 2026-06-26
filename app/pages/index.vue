@@ -43,6 +43,9 @@ const pageSizeSelectOptions = pageSizeOptions.map((pageSize) => ({
   label: String(pageSize),
   value: pageSize
 }))
+const skeletonRows = computed(() =>
+  Array.from({ length: limit.value }, (_, index) => index)
+)
 
 useHead({
   title: computed(() => `${t('pages.posts.title')} | ${t('app.name')}`)
@@ -132,123 +135,154 @@ async function confirmDelete() {
     <div
       class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm"
     >
-      <div v-if="pending" class="px-4 py-6 text-sm text-slate-600">
-        Loading...
-      </div>
-      <div v-else-if="error" class="px-4 py-6 text-sm text-red-700">
+      <div v-if="error" class="px-4 py-6 text-sm text-red-700">
         {{ error.message }}
       </div>
       <div class="overflow-x-auto">
-        <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
+        <table
+          class="w-full min-w-[760px] table-fixed divide-y divide-slate-200 text-left text-sm"
+        >
+          <colgroup>
+            <col class="w-[34%]" />
+            <col class="w-[56%]" />
+            <col class="w-[10%]" />
+          </colgroup>
           <thead class="bg-slate-100 text-xs uppercase text-slate-600">
             <tr>
-              <th class="w-20 px-4 py-3 font-semibold" scope="col">
-                {{ t('table.id') }}
-              </th>
-              <th class="px-4 py-3 font-semibold" scope="col">
+              <th class="px-5 py-4 font-semibold" scope="col">
                 {{ t('table.title') }}
               </th>
-              <th class="w-24 px-4 py-3 text-right font-semibold" scope="col">
+              <th class="px-5 py-4 font-semibold" scope="col">
+                {{ t('table.body') }}
+              </th>
+              <th class="px-5 py-4 text-right font-semibold" scope="col">
                 {{ t('table.actions') }}
               </th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200">
-            <tr v-for="post in posts" :key="post.id">
-              <td class="px-4 py-4 font-medium text-slate-700">
-                {{ post.id }}
-              </td>
-              <td class="px-4 py-4 text-slate-950">
-                {{ post.title }}
-              </td>
-              <td class="px-4 py-4">
-                <div class="flex justify-end">
-                  <UiDropdownMenu>
-                    <template #trigger="{ isOpen, toggle }">
-                      <button
-                        :aria-expanded="isOpen"
-                        :aria-label="t('actions.openMenu')"
-                        class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-transparent text-2xl leading-none text-slate-600 transition hover:border-slate-300 hover:bg-white hover:text-slate-950 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-200"
-                        type="button"
-                        @click="toggle"
-                      >
-                        ⋮
-                      </button>
-                    </template>
-                    <template #default="{ close }">
-                      <NuxtLink
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
-                        :to="`/${post.id}`"
-                        @click="close"
-                      >
-                        <span
-                          class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-800 text-xs font-semibold text-white"
+            <template v-if="pending">
+              <tr v-for="row in skeletonRows" :key="row" class="h-[100px]">
+                <td class="px-5 py-4 align-middle">
+                  <UiSkeleton class="h-5 w-11/12" />
+                  <UiSkeleton class="mt-3 h-5 w-4/5" />
+                </td>
+                <td class="px-5 py-4 align-middle">
+                  <UiSkeleton class="h-5 w-full" />
+                  <UiSkeleton class="mt-3 h-5 w-5/6" />
+                </td>
+                <td class="px-5 py-4 align-middle">
+                  <div class="flex justify-end">
+                    <UiSkeleton class="h-10 w-10 rounded-md" />
+                  </div>
+                </td>
+              </tr>
+            </template>
+
+            <template v-else>
+              <tr v-for="post in posts" :key="post.id" class="h-[100px]">
+                <td class="px-5 py-4 align-middle text-slate-950">
+                  <NuxtLink
+                    class="line-clamp-2 font-semibold text-slate-950 transition hover:text-sky-700"
+                    :to="`/${post.id}`"
+                  >
+                    {{ post.title }}
+                  </NuxtLink>
+                </td>
+                <td class="px-5 py-4 align-middle text-slate-700">
+                  <p class="line-clamp-2 leading-6">
+                    {{ post.body }}
+                  </p>
+                </td>
+                <td class="px-5 py-4 align-middle">
+                  <div class="flex justify-end">
+                    <UiDropdownMenu>
+                      <template #trigger="{ isOpen, toggle }">
+                        <button
+                          :aria-expanded="isOpen"
+                          :aria-label="t('actions.openMenu')"
+                          class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-transparent text-2xl leading-none text-slate-600 transition hover:border-slate-300 hover:bg-white hover:text-slate-950 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-200"
+                          type="button"
+                          @click="toggle"
                         >
-                          i
-                        </span>
-                        {{ t('actions.detail') }}
-                      </NuxtLink>
-                      <NuxtLink
-                        class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
-                        :to="`/${post.id}/edit`"
-                        @click="close"
-                      >
-                        <span
-                          class="inline-flex h-5 w-5 items-center justify-center text-slate-800"
+                          ⋮
+                        </button>
+                      </template>
+                      <template #default="{ close }">
+                        <NuxtLink
+                          class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
+                          :to="`/${post.id}`"
+                          @click="close"
                         >
-                          <svg
-                            aria-hidden="true"
-                            class="h-5 w-5"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            viewBox="0 0 24 24"
+                          <span
+                            class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-800 text-xs font-semibold text-white"
                           >
-                            <path d="M12 20h9" />
-                            <path
-                              d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
-                            />
-                          </svg>
-                        </span>
-                        {{ t('actions.edit') }}
-                      </NuxtLink>
-                      <button
-                        class="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
-                        type="button"
-                        @click="
-                          () => {
-                            close()
-                            openDeleteModal(post)
-                          }
-                        "
-                      >
-                        <span
-                          class="inline-flex h-5 w-5 items-center justify-center text-slate-800"
+                            i
+                          </span>
+                          {{ t('actions.detail') }}
+                        </NuxtLink>
+                        <NuxtLink
+                          class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
+                          :to="`/${post.id}/edit`"
+                          @click="close"
                         >
-                          <svg
-                            aria-hidden="true"
-                            class="h-5 w-5"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            viewBox="0 0 24 24"
+                          <span
+                            class="inline-flex h-5 w-5 items-center justify-center text-slate-800"
                           >
-                            <path d="M3 6h18" />
-                            <path d="M8 6V4h8v2" />
-                            <path d="M19 6l-1 14H6L5 6" />
-                          </svg>
-                        </span>
-                        {{ t('actions.delete') }}
-                      </button>
-                    </template>
-                  </UiDropdownMenu>
-                </div>
-              </td>
-            </tr>
+                            <svg
+                              aria-hidden="true"
+                              class="h-5 w-5"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              viewBox="0 0 24 24"
+                            >
+                              <path d="M12 20h9" />
+                              <path
+                                d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+                              />
+                            </svg>
+                          </span>
+                          {{ t('actions.edit') }}
+                        </NuxtLink>
+                        <button
+                          class="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
+                          type="button"
+                          @click="
+                            () => {
+                              close()
+                              openDeleteModal(post)
+                            }
+                          "
+                        >
+                          <span
+                            class="inline-flex h-5 w-5 items-center justify-center text-slate-800"
+                          >
+                            <svg
+                              aria-hidden="true"
+                              class="h-5 w-5"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              viewBox="0 0 24 24"
+                            >
+                              <path d="M3 6h18" />
+                              <path d="M8 6V4h8v2" />
+                              <path d="M19 6l-1 14H6L5 6" />
+                            </svg>
+                          </span>
+                          {{ t('actions.delete') }}
+                        </button>
+                      </template>
+                    </UiDropdownMenu>
+                  </div>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>

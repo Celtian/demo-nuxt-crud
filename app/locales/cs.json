@@ -65,6 +65,7 @@
   },
   "table": {
     "actions": "Akce",
+    "body": "Obsah",
     "id": "ID",
     "title": "Název"
   }

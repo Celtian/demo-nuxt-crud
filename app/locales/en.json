@@ -65,6 +65,7 @@
   },
   "table": {
     "actions": "Actions",
+    "body": "Body",
     "id": "ID",
     "title": "Title"
   }
