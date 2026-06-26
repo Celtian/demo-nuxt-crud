@@ -9,7 +9,7 @@ useHead({
 })
 
 async function handleSubmit(input: PostInput) {
-  const post = createPost(input)
+  const post = await createPost(input)
   await navigateTo(`/${post.id}`)
 }
 </script>

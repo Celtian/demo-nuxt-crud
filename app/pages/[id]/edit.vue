@@ -6,7 +6,9 @@ const { findPost, updatePost } = usePosts()
 const { t } = useLocale()
 
 const postId = computed(() => Number(route.params.id))
-const post = computed(() => findPost(postId.value))
+const { data: post } = await useAsyncData(`post-${postId.value}-edit`, () =>
+  findPost(postId.value)
+)
 
 useHead({
   title: computed(() => `${t('pages.edit.title')} | ${t('app.name')}`)
@@ -25,7 +27,7 @@ const initialValue = computed<PostInput>(() => ({
 }))
 
 async function handleSubmit(input: PostInput) {
-  const updatedPost = updatePost(postId.value, input)
+  const updatedPost = await updatePost(postId.value, input)
 
   if (!updatedPost) {
     throw createError({

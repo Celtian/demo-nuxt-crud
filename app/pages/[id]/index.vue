@@ -4,7 +4,9 @@ const { findPost } = usePosts()
 const { t } = useLocale()
 
 const postId = computed(() => Number(route.params.id))
-const post = computed(() => findPost(postId.value))
+const { data: post } = await useAsyncData(`post-${postId.value}`, () =>
+  findPost(postId.value)
+)
 
 useHead({
   title: computed(

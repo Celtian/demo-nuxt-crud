@@ -1,5 +1,6 @@
 export interface Post {
   id: number
+  userId?: number
   title: string
   body: string
 }
@@ -9,71 +10,126 @@ export interface PostInput {
   body: string
 }
 
-const initialPosts: Post[] = [
-  {
-    id: 1,
-    title: 'Welcome to the CRUD demo',
-    body: 'This sample post introduces the demo. Open the detail page to inspect it, or edit it to try the form flow.'
-  },
-  {
-    id: 2,
-    title: 'Keep route pages focused',
-    body: 'The pages compose shared state, forms, and navigation. Reusable behavior lives in the posts composable.'
-  },
-  {
-    id: 3,
-    title: 'Use Tailwind for the interface',
-    body: 'The layout uses utility classes for a compact, readable CRUD interface with table, detail, create, and edit screens.'
-  }
-]
+export interface PostListInput {
+  page: number
+  limit: number
+  sort: keyof Post
+  order: 'asc' | 'desc'
+  query: string
+}
+
+export interface Pagination<T> {
+  totalCount: number
+  items: T[]
+}
+
+const defaultListInput: PostListInput = {
+  page: 1,
+  limit: 100,
+  sort: 'id',
+  order: 'desc',
+  query: ''
+}
 
 export function usePosts() {
-  const posts = useState<Post[]>('posts', () => [...initialPosts])
+  const {
+    public: { postsApiBaseUrl }
+  } = useRuntimeConfig()
 
-  const sortedPosts = computed(() =>
-    [...posts.value].sort(
-      (firstPost, secondPost) => secondPost.id - firstPost.id
-    )
-  )
+  const localPosts = useState<Record<number, Post>>('local-posts', () => ({}))
 
-  function findPost(id: number) {
-    return posts.value.find((post) => post.id === id)
-  }
-
-  function createPost(input: PostInput) {
-    const nextId = Math.max(0, ...posts.value.map((post) => post.id)) + 1
-    const post: Post = {
-      id: nextId,
+  async function listPosts(
+    input: Partial<PostListInput> = {}
+  ): Promise<Pagination<Post>> {
+    const listInput = {
+      ...defaultListInput,
       ...input
     }
 
-    posts.value = [post, ...posts.value]
+    const query: Record<string, number | string> = {
+      _limit: listInput.limit,
+      _sort: listInput.sort,
+      _order: listInput.order
+    }
+
+    if (listInput.page > 0) {
+      query._page = listInput.page
+    }
+
+    if (listInput.query) {
+      query.title_like = listInput.query
+    }
+
+    const response = await $fetch.raw<Post[]>('/posts', {
+      baseURL: postsApiBaseUrl,
+      query
+    })
+    const apiPosts = response._data ?? []
+    const postsById = new Map(apiPosts.map((post) => [post.id, post]))
+
+    Object.values(localPosts.value).forEach((post) => {
+      postsById.set(post.id, post)
+    })
+
+    const items = [...postsById.values()].sort((firstPost, secondPost) =>
+      listInput.order === 'asc'
+        ? firstPost.id - secondPost.id
+        : secondPost.id - firstPost.id
+    )
+
+    return {
+      totalCount: Number(response.headers.get('x-total-count')) || items.length,
+      items
+    }
+  }
+
+  async function findPost(id: number) {
+    const localPost = localPosts.value[id]
+
+    if (localPost) {
+      return localPost
+    }
+
+    return await $fetch<Post>(`/posts/${id}`, {
+      baseURL: postsApiBaseUrl
+    })
+  }
+
+  async function createPost(input: PostInput) {
+    const post = await $fetch<Post>('/posts', {
+      baseURL: postsApiBaseUrl,
+      body: {
+        userId: 1,
+        ...input
+      },
+      method: 'POST'
+    })
+
+    localPosts.value = {
+      ...localPosts.value,
+      [post.id]: post
+    }
 
     return post
   }
 
-  function updatePost(id: number, input: PostInput) {
-    let updatedPost: Post | undefined
-
-    posts.value = posts.value.map((post) => {
-      if (post.id !== id) {
-        return post
-      }
-
-      updatedPost = {
-        ...post,
-        ...input
-      }
-
-      return updatedPost
+  async function updatePost(id: number, input: PostInput) {
+    const updatedPost = await $fetch<Post>(`/posts/${id}`, {
+      baseURL: postsApiBaseUrl,
+      body: input,
+      method: 'PATCH'
     })
+
+    localPosts.value = {
+      ...localPosts.value,
+      [updatedPost.id]: updatedPost
+    }
 
     return updatedPost
   }
 
   return {
-    posts: readonly(posts),
-    sortedPosts,
+    listPosts,
     findPost,
     createPost,
     updatePost

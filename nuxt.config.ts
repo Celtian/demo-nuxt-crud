@@ -6,6 +6,11 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   devtools: { enabled: true },
   modules: ['@nuxt/eslint'],
+  runtimeConfig: {
+    public: {
+      postsApiBaseUrl: 'https://jsonplaceholder.typicode.com'
+    }
+  },
   vite: {
     plugins: [tailwindcss()]
   }

@@ -48,6 +48,12 @@
       "title": "Příspěvky"
     }
   },
+  "pagination": {
+    "itemsPerPage": "Položek na stránku",
+    "nextPage": "Další stránka",
+    "previousPage": "Předchozí stránka",
+    "range": "{first} - {last} z {total}"
+  },
   "table": {
     "actions": "Akce",
     "id": "ID",
