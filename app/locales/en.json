@@ -63,6 +63,10 @@
     "previousPage": "Previous page",
     "range": "{first} - {last} from {total}"
   },
+  "search": {
+    "label": "Search",
+    "placeholder": "Search posts by title"
+  },
   "table": {
     "actions": "Actions",
     "body": "Body",

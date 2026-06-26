@@ -5,9 +5,12 @@ const { deletePost, listPosts } = usePosts()
 const { t } = useLocale()
 const page = shallowRef(1)
 const limit = shallowRef(5)
+const search = shallowRef('')
+const debouncedSearch = shallowRef('')
 const postPendingDelete = shallowRef<Post | null>(null)
 const isDeleting = shallowRef(false)
 const deleteError = shallowRef('')
+let searchDebounce: ReturnType<typeof setTimeout> | undefined
 const {
   data: postList,
   error,
@@ -18,10 +21,11 @@ const {
   () =>
     listPosts({
       page: page.value,
-      limit: limit.value
+      limit: limit.value,
+      query: debouncedSearch.value
     }),
   {
-    watch: [page, limit]
+    watch: [page, limit, debouncedSearch]
   }
 )
 
@@ -61,6 +65,19 @@ function goToPreviousPage() {
 
 watch(limit, () => {
   page.value = 1
+})
+
+watch(search, (value) => {
+  clearTimeout(searchDebounce)
+
+  searchDebounce = setTimeout(() => {
+    page.value = 1
+    debouncedSearch.value = value.trim()
+  }, 300)
+})
+
+onUnmounted(() => {
+  clearTimeout(searchDebounce)
 })
 
 function goToNextPage() {
@@ -130,6 +147,19 @@ async function confirmDelete() {
       <UiBaseButton to="/create" variant="primary">
         {{ t('actions.createPost') }}
       </UiBaseButton>
+    </div>
+
+    <div class="max-w-md">
+      <label class="space-y-2">
+        <span class="block text-sm font-medium text-slate-700">
+          {{ t('search.label') }}
+        </span>
+        <UiBaseInput
+          v-model="search"
+          :placeholder="t('search.placeholder')"
+          type="search"
+        />
+      </label>
     </div>
 
     <div

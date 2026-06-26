@@ -63,6 +63,10 @@
     "previousPage": "Předchozí stránka",
     "range": "{first} - {last} z {total}"
   },
+  "search": {
+    "label": "Hledat",
+    "placeholder": "Hledat příspěvky podle názvu"
+  },
   "table": {
     "actions": "Akce",
     "body": "Obsah",
