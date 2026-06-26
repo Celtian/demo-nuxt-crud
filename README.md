@@ -1,75 +1,64 @@
-# Nuxt Minimal Starter
+# Demo Nuxt CRUD
 
-Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+## 📝 Description
 
-## Setup
+- Standards: HTML5, CSS3
+- Components: Nuxt, Vue, Vue Router, Tailwind CSS
+- Tooling: TypeScript, ESLint, Prettier
+- Software: Visual Studio Code
+- API taken from [JSONPlaceholder](https://jsonplaceholder.typicode.com)
+- Includes post listing, pagination, search, detail, create, edit, delete confirmation, breadcrumbs, skeleton loaders, and Czech/English translations
 
-Make sure to install dependencies:
+## ⚙️ Installation
 
-```bash
-# npm
+Definitely works with Node `24` from `.nvmrc`. Package engines allow Node `^20.19.0 || >=22.12.0` and npm `>=10.0.0`.
+
+```sh
 npm install
-
-# pnpm
-pnpm install
-
-# yarn
-yarn install
-
-# bun
-bun install
 ```
 
-## Development Server
+Consider installing VS Code with the recommended extensions in `.vscode/extensions.json` before you start.
 
-Start the development server on `http://localhost:3000`:
+Consider using `WSL` if you are developing on `Windows` to prevent unsupported commands in `package.json`.
 
-```bash
-# npm
+## 🖥️ Development Server
+
+Start the development server on `http://localhost:3000`.
+
+```sh
 npm run dev
-
-# pnpm
-pnpm dev
-
-# yarn
-yarn dev
-
-# bun
-bun run dev
 ```
 
-## Production
+## 🏗️ Build
 
-Build the application for production:
-
-```bash
-# npm
+```sh
 npm run build
-
-# pnpm
-pnpm build
-
-# yarn
-yarn build
-
-# bun
-bun run build
 ```
 
-Locally preview production build:
+## 👀 Preview
 
-```bash
-# npm
+```sh
 npm run preview
-
-# pnpm
-pnpm preview
-
-# yarn
-yarn preview
-
-# bun
-bun run preview
 ```
 
-Check out the [deployment documentation](https://nuxt.com/docs/getting-started/deployment) for more information.
+## 🔎 Lint
+
+```sh
+npm run lint
+```
+
+## 🧹 Format
+
+```sh
+npm run format
+```
+
+## 🚀 Deploy
+
+Only via GitHub Pipelines.
+
+## 📜 License
+
+Copyright (c) 2026 [Dominik Hladik](https://github.com/Celtian)
+
+All contents are licensed under the MIT license.

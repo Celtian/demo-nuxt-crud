@@ -2,9 +2,15 @@
   "name": "demo-nuxt-crud",
   "type": "module",
   "private": true,
+  "description": "Nuxt CRUD demo application using JSONPlaceholder posts.",
   "engines": {
     "node": "^20.19.0 || >=22.12.0",
     "npm": ">=10.0.0"
+  },
+  "author": {
+    "name": "Dominik Hladík",
+    "email": "dominik.hladik@seznam.cz",
+    "url": "https://github.com/Celtian"
   },
   "scripts": {
     "build": "nuxt build",
