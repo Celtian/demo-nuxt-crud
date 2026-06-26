@@ -12,6 +12,19 @@ const postId = computed(() => Number(route.params.id))
 const { data: post } = await useAsyncData(`post-${postId.value}-edit`, () =>
   findPost(postId.value)
 )
+const breadcrumbs = computed(() => [
+  {
+    label: t('breadcrumbs.posts'),
+    to: '/'
+  },
+  {
+    label: String(postId.value),
+    to: `/${postId.value}`
+  },
+  {
+    label: t('breadcrumbs.edit')
+  }
+])
 
 useHead({
   title: computed(() => `${t('pages.edit.title')} | ${t('app.name')}`)
@@ -76,15 +89,11 @@ async function confirmDelete() {
 
 <template>
   <section v-if="post" class="mx-auto max-w-2xl space-y-6">
+    <UiBreadcrumbs :items="breadcrumbs" />
+
     <div>
-      <NuxtLink
-        class="text-sm font-medium text-sky-700 hover:text-sky-900"
-        :to="`/${post.id}`"
-      >
-        {{ t('actions.backToDetail') }}
-      </NuxtLink>
       <div
-        class="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+        class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
       >
         <h1 class="text-2xl font-semibold text-slate-950">
           {{ t('pages.edit.heading') }}

@@ -17,6 +17,12 @@
     "footer": "Všechna práva vyhrazena © 2026",
     "name": "CRUD Demo"
   },
+  "breadcrumbs": {
+    "create": "Vytvořit",
+    "edit": "Upravit",
+    "label": "Drobečková navigace",
+    "posts": "Příspěvky"
+  },
   "errors": {
     "deletePostFailed": "Příspěvek se nepodařilo smazat.",
     "notFoundDescription": "Stránka, kterou hledáte, neexistuje.",

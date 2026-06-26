@@ -71,6 +71,11 @@ const hasQueryParams = computed(
 const skeletonRows = computed(() =>
   Array.from({ length: limit.value }, (_, index) => index)
 )
+const breadcrumbs = computed(() => [
+  {
+    label: t('breadcrumbs.posts')
+  }
+])
 
 useHead({
   title: computed(() => `${t('pages.posts.title')} | ${t('app.name')}`)
@@ -276,6 +281,8 @@ async function confirmDelete() {
 
 <template>
   <section class="space-y-6">
+    <UiBreadcrumbs :items="breadcrumbs" />
+
     <div
       class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
     >

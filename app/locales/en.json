@@ -17,6 +17,12 @@
     "footer": "All rights reserved © 2026",
     "name": "CRUD Demo"
   },
+  "breadcrumbs": {
+    "create": "Create",
+    "edit": "Edit",
+    "label": "Breadcrumbs",
+    "posts": "Posts"
+  },
   "errors": {
     "deletePostFailed": "Post could not be deleted.",
     "notFoundDescription": "The page you are looking for does not exist.",

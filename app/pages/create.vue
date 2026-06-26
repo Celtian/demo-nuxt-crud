@@ -3,6 +3,15 @@ import type { PostInput } from '~/composables/usePosts'
 
 const { createPost } = usePosts()
 const { t } = useLocale()
+const breadcrumbs = computed(() => [
+  {
+    label: t('breadcrumbs.posts'),
+    to: '/'
+  },
+  {
+    label: t('breadcrumbs.create')
+  }
+])
 
 useHead({
   title: computed(() => `${t('pages.create.title')} | ${t('app.name')}`)
@@ -16,14 +25,10 @@ async function handleSubmit(input: PostInput) {
 
 <template>
   <section class="mx-auto max-w-2xl space-y-6">
+    <UiBreadcrumbs :items="breadcrumbs" />
+
     <div>
-      <NuxtLink
-        class="text-sm font-medium text-sky-700 hover:text-sky-900"
-        to="/"
-      >
-        {{ t('actions.backToPosts') }}
-      </NuxtLink>
-      <h1 class="mt-3 text-2xl font-semibold text-slate-950">
+      <h1 class="text-2xl font-semibold text-slate-950">
         {{ t('pages.create.heading') }}
       </h1>
     </div>

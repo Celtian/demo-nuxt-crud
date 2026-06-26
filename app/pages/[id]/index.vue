@@ -10,6 +10,15 @@ const postId = computed(() => Number(route.params.id))
 const { data: post } = await useAsyncData(`post-${postId.value}`, () =>
   findPost(postId.value)
 )
+const breadcrumbs = computed(() => [
+  {
+    label: t('breadcrumbs.posts'),
+    to: '/'
+  },
+  {
+    label: String(postId.value)
+  }
+])
 
 useHead({
   title: computed(
@@ -58,15 +67,11 @@ async function confirmDelete() {
 
 <template>
   <article v-if="post" class="mx-auto max-w-3xl space-y-6">
+    <UiBreadcrumbs :items="breadcrumbs" />
+
     <div>
-      <NuxtLink
-        class="text-sm font-medium text-sky-700 hover:text-sky-900"
-        to="/"
-      >
-        {{ t('actions.backToPosts') }}
-      </NuxtLink>
       <div
-        class="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+        class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
       >
         <div>
           <p class="text-sm font-medium text-slate-500">
