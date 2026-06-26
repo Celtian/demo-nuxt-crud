@@ -1,0 +1,36 @@
+name: Get & Cache Dependencies
+description: Get dependencies via npm and cache them
+inputs:
+  caching:
+    description: Whether to cache dependencies or not
+    required: false
+    default: 'true'
+outputs:
+  used-cache:
+    description: Whether the cache was used
+    value: ${{ steps.cache.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    - name: Cache dependencies
+      if: inputs.caching == 'true'
+      id: cache
+      uses: actions/cache@v6
+      with:
+        path: node_modules
+        key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
+        restore-keys: |
+          ${{ runner.os }}-npm-
+          ${{ runner.os }}-
+
+    - name: Install
+      if: steps.cache.outputs.cache-hit != 'true' || inputs.caching != 'true'
+      id: install
+      run: npm ci
+      shell: bash
+
+    - name: Prepare Nuxt
+      if: steps.cache.outputs.cache-hit == 'true' && inputs.caching == 'true'
+      id: prepare
+      run: npm run postinstall --if-present
+      shell: bash

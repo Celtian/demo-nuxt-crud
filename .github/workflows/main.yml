@@ -1,0 +1,46 @@
+name: Build & Publish
+
+# on:
+#   push:
+#     tags:
+#       - 'v*'
+
+on:
+  push:
+    branches:
+      - 'master'
+
+jobs:
+  install-and-build:
+    name: 🛠️ Install, Build & Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 🗜️ Checkout
+        uses: actions/checkout@v7
+
+      - name: 🗜️ Setup node version
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: 🛠️ Set git info
+        uses: ./.github/actions/git-info
+
+      - name: 🛠️ Install
+        uses: ./.github/actions/cached-deps
+
+      - name: 🧹 Lint
+        run: npm run lint
+
+      - name: 📦 Generate demo app
+        run: npm run generate
+        env:
+          NUXT_APP_BASE_URL: /demo-nuxt-crud/
+
+      - name: 🚀 Deploy Github Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          deploy_key: ${{ secrets.ACTIONS_DEPLOY_KEY }}
+          publish_branch: gh-pages
+          publish_dir: ./.output/public
