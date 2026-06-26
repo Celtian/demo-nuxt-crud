@@ -18,6 +18,7 @@ const emit = defineEmits<{
   submit: [value: PostInput]
 }>()
 
+const { t } = useLocale()
 const title = shallowRef(props.initialValue.title)
 const body = shallowRef(props.initialValue.body)
 
@@ -41,7 +42,7 @@ function handleSubmit() {
   <form class="space-y-6" @submit.prevent="handleSubmit">
     <div class="space-y-2">
       <label class="block text-sm font-medium text-slate-700" for="post-title">
-        Title
+        {{ t('form.title') }}
       </label>
       <input
         id="post-title"
@@ -55,7 +56,7 @@ function handleSubmit() {
 
     <div class="space-y-2">
       <label class="block text-sm font-medium text-slate-700" for="post-body">
-        Body
+        {{ t('form.body') }}
       </label>
       <textarea
         id="post-body"
@@ -77,7 +78,7 @@ function handleSubmit() {
         class="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
         to="/"
       >
-        Cancel
+        {{ t('actions.cancel') }}
       </NuxtLink>
     </div>
   </form>

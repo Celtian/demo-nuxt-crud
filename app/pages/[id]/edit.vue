@@ -3,14 +3,19 @@ import type { PostInput } from '~/composables/usePosts'
 
 const route = useRoute()
 const { findPost, updatePost } = usePosts()
+const { t } = useLocale()
 
 const postId = computed(() => Number(route.params.id))
 const post = computed(() => findPost(postId.value))
 
+useHead({
+  title: computed(() => `${t('pages.edit.title')} | ${t('app.name')}`)
+})
+
 if (!post.value) {
   throw createError({
     statusCode: 404,
-    statusMessage: 'Post not found'
+    statusMessage: t('errors.postNotFound')
   })
 }
 
@@ -25,7 +30,7 @@ async function handleSubmit(input: PostInput) {
   if (!updatedPost) {
     throw createError({
       statusCode: 404,
-      statusMessage: 'Post not found'
+      statusMessage: t('errors.postNotFound')
     })
   }
 
@@ -40,15 +45,17 @@ async function handleSubmit(input: PostInput) {
         class="text-sm font-medium text-sky-700 hover:text-sky-900"
         :to="`/${post.id}`"
       >
-        Back to detail
+        {{ t('actions.backToDetail') }}
       </NuxtLink>
-      <h1 class="mt-3 text-2xl font-semibold text-slate-950">Edit post</h1>
+      <h1 class="mt-3 text-2xl font-semibold text-slate-950">
+        {{ t('pages.edit.heading') }}
+      </h1>
     </div>
 
     <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
       <PostsPostForm
         :initial-value="initialValue"
-        submit-label="Save changes"
+        :submit-label="t('actions.saveChanges')"
         @submit="handleSubmit"
       />
     </div>

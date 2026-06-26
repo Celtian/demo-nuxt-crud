@@ -1,5 +1,10 @@
 <script setup lang="ts">
 const { sortedPosts } = usePosts()
+const { t } = useLocale()
+
+useHead({
+  title: computed(() => `${t('pages.posts.title')} | ${t('app.name')}`)
+})
 </script>
 
 <template>
@@ -8,9 +13,11 @@ const { sortedPosts } = usePosts()
       class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
     >
       <div>
-        <h1 class="text-2xl font-semibold text-slate-950">Posts</h1>
+        <h1 class="text-2xl font-semibold text-slate-950">
+          {{ t('pages.posts.heading') }}
+        </h1>
         <p class="mt-1 text-sm text-slate-600">
-          Browse posts, open details, or create a new entry.
+          {{ t('pages.posts.description') }}
         </p>
       </div>
 
@@ -18,7 +25,7 @@ const { sortedPosts } = usePosts()
         class="inline-flex items-center justify-center rounded-md bg-sky-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
         to="/create"
       >
-        Create post
+        {{ t('actions.createPost') }}
       </NuxtLink>
     </div>
 
@@ -29,9 +36,15 @@ const { sortedPosts } = usePosts()
         <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
           <thead class="bg-slate-100 text-xs uppercase text-slate-600">
             <tr>
-              <th class="w-20 px-4 py-3 font-semibold" scope="col">ID</th>
-              <th class="px-4 py-3 font-semibold" scope="col">Title</th>
-              <th class="w-44 px-4 py-3 font-semibold" scope="col">Actions</th>
+              <th class="w-20 px-4 py-3 font-semibold" scope="col">
+                {{ t('table.id') }}
+              </th>
+              <th class="px-4 py-3 font-semibold" scope="col">
+                {{ t('table.title') }}
+              </th>
+              <th class="w-44 px-4 py-3 font-semibold" scope="col">
+                {{ t('table.actions') }}
+              </th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200">
@@ -48,13 +61,13 @@ const { sortedPosts } = usePosts()
                     class="font-medium text-sky-700 hover:text-sky-900"
                     :to="`/${post.id}`"
                   >
-                    Detail
+                    {{ t('actions.detail') }}
                   </NuxtLink>
                   <NuxtLink
                     class="font-medium text-slate-700 hover:text-slate-950"
                     :to="`/${post.id}/edit`"
                   >
-                    Edit
+                    {{ t('actions.edit') }}
                   </NuxtLink>
                 </div>
               </td>

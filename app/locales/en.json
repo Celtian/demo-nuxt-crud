@@ -1,0 +1,56 @@
+{
+  "actions": {
+    "backToDetail": "Back to detail",
+    "backToPosts": "Back to posts",
+    "cancel": "Cancel",
+    "createPost": "Create post",
+    "detail": "Detail",
+    "edit": "Edit",
+    "saveChanges": "Save changes"
+  },
+  "app": {
+    "footer": "All rights reserved © 2026",
+    "name": "CRUD Demo"
+  },
+  "errors": {
+    "notFoundDescription": "The page you are looking for does not exist.",
+    "notFoundTitle": "Page not found",
+    "postNotFound": "Post not found"
+  },
+  "form": {
+    "body": "Body",
+    "title": "Title"
+  },
+  "language": {
+    "cs": "Czech",
+    "en": "English",
+    "label": "Language"
+  },
+  "pages": {
+    "create": {
+      "heading": "Create post",
+      "title": "Create post"
+    },
+    "detail": {
+      "postNumber": "Post #{id}",
+      "title": "Post detail"
+    },
+    "edit": {
+      "heading": "Edit post",
+      "title": "Edit post"
+    },
+    "notFound": {
+      "title": "Page not found"
+    },
+    "posts": {
+      "description": "Browse posts, open details, or create a new entry.",
+      "heading": "Posts",
+      "title": "Posts"
+    }
+  },
+  "table": {
+    "actions": "Actions",
+    "id": "ID",
+    "title": "Title"
+  }
+}

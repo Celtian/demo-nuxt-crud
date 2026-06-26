@@ -1,0 +1,56 @@
+{
+  "actions": {
+    "backToDetail": "Zpět na detail",
+    "backToPosts": "Zpět na příspěvky",
+    "cancel": "Zrušit",
+    "createPost": "Vytvořit příspěvek",
+    "detail": "Detail",
+    "edit": "Upravit",
+    "saveChanges": "Uložit změny"
+  },
+  "app": {
+    "footer": "Všechna práva vyhrazena © 2026",
+    "name": "CRUD Demo"
+  },
+  "errors": {
+    "notFoundDescription": "Stránka, kterou hledáte, neexistuje.",
+    "notFoundTitle": "Stránka nenalezena",
+    "postNotFound": "Příspěvek nenalezen"
+  },
+  "form": {
+    "body": "Obsah",
+    "title": "Název"
+  },
+  "language": {
+    "cs": "Čeština",
+    "en": "Angličtina",
+    "label": "Jazyk"
+  },
+  "pages": {
+    "create": {
+      "heading": "Vytvořit příspěvek",
+      "title": "Vytvořit příspěvek"
+    },
+    "detail": {
+      "postNumber": "Příspěvek #{id}",
+      "title": "Detail příspěvku"
+    },
+    "edit": {
+      "heading": "Upravit příspěvek",
+      "title": "Upravit příspěvek"
+    },
+    "notFound": {
+      "title": "Stránka nenalezena"
+    },
+    "posts": {
+      "description": "Procházejte příspěvky, otevřete detail nebo vytvořte nový záznam.",
+      "heading": "Příspěvky",
+      "title": "Příspěvky"
+    }
+  },
+  "table": {
+    "actions": "Akce",
+    "id": "ID",
+    "title": "Název"
+  }
+}
