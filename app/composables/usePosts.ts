@@ -37,6 +37,7 @@ export function usePosts() {
   } = useRuntimeConfig()
 
   const localPosts = useState<Record<number, Post>>('local-posts', () => ({}))
+  const deletedPostIds = useState<number[]>('deleted-post-ids', () => [])
 
   async function listPosts(
     input: Partial<PostListInput> = {}
@@ -65,10 +66,17 @@ export function usePosts() {
       query
     })
     const apiPosts = response._data ?? []
-    const postsById = new Map(apiPosts.map((post) => [post.id, post]))
+    const deletedIds = new Set(deletedPostIds.value)
+    const postsById = new Map(
+      apiPosts
+        .filter((post) => !deletedIds.has(post.id))
+        .map((post) => [post.id, post])
+    )
 
     Object.values(localPosts.value).forEach((post) => {
-      postsById.set(post.id, post)
+      if (!deletedIds.has(post.id)) {
+        postsById.set(post.id, post)
+      }
     })
 
     const items = [...postsById.values()].sort((firstPost, secondPost) =>
@@ -78,12 +86,20 @@ export function usePosts() {
     )
 
     return {
-      totalCount: Number(response.headers.get('x-total-count')) || items.length,
+      totalCount: Math.max(
+        0,
+        (Number(response.headers.get('x-total-count')) || items.length) -
+          deletedPostIds.value.length
+      ),
       items
     }
   }
 
   async function findPost(id: number) {
+    if (deletedPostIds.value.includes(id)) {
+      return undefined
+    }
+
     const localPost = localPosts.value[id]
 
     if (localPost) {
@@ -128,10 +144,25 @@ export function usePosts() {
     return updatedPost
   }
 
+  async function deletePost(id: number) {
+    await $fetch<unknown>(`/posts/${id}`, {
+      baseURL: postsApiBaseUrl,
+      method: 'DELETE'
+    })
+
+    localPosts.value = Object.fromEntries(
+      Object.entries(localPosts.value).filter(
+        ([postId]) => Number(postId) !== id
+      )
+    )
+    deletedPostIds.value = [...new Set([...deletedPostIds.value, id])]
+  }
+
   return {
     listPosts,
     findPost,
     createPost,
-    updatePost
+    updatePost,
+    deletePost
   }
 }

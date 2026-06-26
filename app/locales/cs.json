@@ -4,15 +4,20 @@
     "backToPosts": "Zpět na příspěvky",
     "cancel": "Zrušit",
     "createPost": "Vytvořit příspěvek",
+    "delete": "Smazat",
     "detail": "Detail",
     "edit": "Upravit",
-    "saveChanges": "Uložit změny"
+    "no": "Ne",
+    "openMenu": "Otevřít nabídku akcí",
+    "saveChanges": "Uložit změny",
+    "yes": "Ano"
   },
   "app": {
     "footer": "Všechna práva vyhrazena © 2026",
     "name": "CRUD Demo"
   },
   "errors": {
+    "deletePostFailed": "Příspěvek se nepodařilo smazat.",
     "notFoundDescription": "Stránka, kterou hledáte, neexistuje.",
     "notFoundTitle": "Stránka nenalezena",
     "postNotFound": "Příspěvek nenalezen"
@@ -20,6 +25,10 @@
   "form": {
     "body": "Obsah",
     "title": "Název"
+  },
+  "deleteModal": {
+    "message": "Chcete smazat příspěvek?",
+    "title": "Smazat příspěvek"
   },
   "language": {
     "cs": "Čeština",

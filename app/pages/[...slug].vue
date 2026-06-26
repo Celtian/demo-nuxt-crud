@@ -19,11 +19,8 @@ useHead({
     <p class="mt-3 text-slate-600">
       {{ t('errors.notFoundDescription') }}
     </p>
-    <NuxtLink
-      class="mt-6 inline-flex items-center justify-center rounded-md bg-sky-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
-      to="/"
-    >
+    <UiBaseButton class="mt-6" to="/" variant="primary">
       {{ t('actions.backToPosts') }}
-    </NuxtLink>
+    </UiBaseButton>
   </section>
 </template>

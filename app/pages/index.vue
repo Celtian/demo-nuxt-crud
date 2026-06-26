@@ -1,12 +1,19 @@
 <script setup lang="ts">
-const { listPosts } = usePosts()
+import type { Post } from '~/composables/usePosts'
+
+const { deletePost, listPosts } = usePosts()
 const { t } = useLocale()
 const page = shallowRef(1)
 const limit = shallowRef(5)
+const openMenuPostId = shallowRef<number | null>(null)
+const postPendingDelete = shallowRef<Post | null>(null)
+const isDeleting = shallowRef(false)
+const deleteError = shallowRef('')
 const {
   data: postList,
   error,
-  pending
+  pending,
+  refresh
 } = await useAsyncData(
   'posts',
   () =>
@@ -33,17 +40,14 @@ const lastItem = computed(() =>
 const canGoPrevious = computed(() => page.value > 1)
 const canGoNext = computed(() => page.value < totalPages.value)
 const pageSizeOptions = [5, 10, 25, 50]
+const pageSizeSelectOptions = pageSizeOptions.map((pageSize) => ({
+  label: String(pageSize),
+  value: pageSize
+}))
 
 useHead({
   title: computed(() => `${t('pages.posts.title')} | ${t('app.name')}`)
 })
-
-function handleLimitChange(event: Event) {
-  const select = event.target as HTMLSelectElement
-
-  limit.value = Number(select.value)
-  page.value = 1
-}
 
 function goToPreviousPage() {
   if (!canGoPrevious.value) {
@@ -53,12 +57,66 @@ function goToPreviousPage() {
   page.value -= 1
 }
 
+watch(limit, () => {
+  page.value = 1
+})
+
 function goToNextPage() {
   if (!canGoNext.value) {
     return
   }
 
   page.value += 1
+}
+
+function toggleMenu(postId: number) {
+  openMenuPostId.value = openMenuPostId.value === postId ? null : postId
+}
+
+function closeMenu() {
+  openMenuPostId.value = null
+}
+
+function openDeleteModal(post: Post) {
+  postPendingDelete.value = post
+  deleteError.value = ''
+  closeMenu()
+}
+
+function closeDeleteModal() {
+  if (isDeleting.value) {
+    return
+  }
+
+  postPendingDelete.value = null
+  deleteError.value = ''
+}
+
+async function confirmDelete() {
+  if (!postPendingDelete.value) {
+    return
+  }
+
+  isDeleting.value = true
+  deleteError.value = ''
+
+  try {
+    await deletePost(postPendingDelete.value.id)
+    postPendingDelete.value = null
+
+    if (posts.value.length === 1 && page.value > 1) {
+      page.value -= 1
+    } else {
+      await refresh()
+    }
+  } catch (deletePostError) {
+    deleteError.value =
+      deletePostError instanceof Error
+        ? deletePostError.message
+        : t('errors.deletePostFailed')
+  } finally {
+    isDeleting.value = false
+  }
 }
 </script>
 
@@ -76,12 +134,9 @@ function goToNextPage() {
         </p>
       </div>
 
-      <NuxtLink
-        class="inline-flex items-center justify-center rounded-md bg-sky-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
-        to="/create"
-      >
+      <UiBaseButton to="/create" variant="primary">
         {{ t('actions.createPost') }}
-      </NuxtLink>
+      </UiBaseButton>
     </div>
 
     <div
@@ -103,7 +158,7 @@ function goToNextPage() {
               <th class="px-4 py-3 font-semibold" scope="col">
                 {{ t('table.title') }}
               </th>
-              <th class="w-44 px-4 py-3 font-semibold" scope="col">
+              <th class="w-24 px-4 py-3 text-right font-semibold" scope="col">
                 {{ t('table.actions') }}
               </th>
             </tr>
@@ -117,19 +172,85 @@ function goToNextPage() {
                 {{ post.title }}
               </td>
               <td class="px-4 py-4">
-                <div class="flex items-center gap-3">
-                  <NuxtLink
-                    class="font-medium text-sky-700 hover:text-sky-900"
-                    :to="`/${post.id}`"
+                <div class="relative flex justify-end">
+                  <button
+                    :aria-expanded="openMenuPostId === post.id"
+                    :aria-label="t('actions.openMenu')"
+                    class="inline-flex h-10 w-10 items-center justify-center rounded-md border border-transparent text-2xl leading-none text-slate-600 transition hover:border-slate-300 hover:bg-white hover:text-slate-950 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-200"
+                    type="button"
+                    @click="toggleMenu(post.id)"
                   >
-                    {{ t('actions.detail') }}
-                  </NuxtLink>
-                  <NuxtLink
-                    class="font-medium text-slate-700 hover:text-slate-950"
-                    :to="`/${post.id}/edit`"
+                    ⋮
+                  </button>
+
+                  <div
+                    v-if="openMenuPostId === post.id"
+                    class="absolute right-0 top-11 z-20 w-44 overflow-hidden rounded-md border border-slate-200 bg-white py-2 text-left shadow-lg"
                   >
-                    {{ t('actions.edit') }}
-                  </NuxtLink>
+                    <NuxtLink
+                      class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
+                      :to="`/${post.id}`"
+                      @click="closeMenu"
+                    >
+                      <span
+                        class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-slate-800 text-xs font-semibold text-white"
+                      >
+                        i
+                      </span>
+                      {{ t('actions.detail') }}
+                    </NuxtLink>
+                    <NuxtLink
+                      class="flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
+                      :to="`/${post.id}/edit`"
+                      @click="closeMenu"
+                    >
+                      <span
+                        class="inline-flex h-5 w-5 items-center justify-center text-slate-800"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          class="h-5 w-5"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          viewBox="0 0 24 24"
+                        >
+                          <path d="M12 20h9" />
+                          <path
+                            d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"
+                          />
+                        </svg>
+                      </span>
+                      {{ t('actions.edit') }}
+                    </NuxtLink>
+                    <button
+                      class="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-950"
+                      type="button"
+                      @click="openDeleteModal(post)"
+                    >
+                      <span
+                        class="inline-flex h-5 w-5 items-center justify-center text-slate-800"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          class="h-5 w-5"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          viewBox="0 0 24 24"
+                        >
+                          <path d="M3 6h18" />
+                          <path d="M8 6V4h8v2" />
+                          <path d="M19 6l-1 14H6L5 6" />
+                        </svg>
+                      </span>
+                      {{ t('actions.delete') }}
+                    </button>
+                  </div>
                 </div>
               </td>
             </tr>
@@ -141,19 +262,7 @@ function goToNextPage() {
       >
         <label class="flex items-center gap-3">
           <span>{{ t('pagination.itemsPerPage') }}</span>
-          <select
-            class="h-10 rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm transition focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-200"
-            :value="limit"
-            @change="handleLimitChange"
-          >
-            <option
-              v-for="pageSize in pageSizeOptions"
-              :key="pageSize"
-              :value="pageSize"
-            >
-              {{ pageSize }}
-            </option>
-          </select>
+          <UiBaseSelect v-model="limit" :options="pageSizeSelectOptions" />
         </label>
 
         <p class="min-w-32 text-slate-950 sm:text-center">
@@ -190,5 +299,17 @@ function goToNextPage() {
         </div>
       </div>
     </div>
+
+    <UiConfirmModal
+      :cancel-label="t('actions.no')"
+      :confirm-label="t('actions.yes')"
+      :error="deleteError"
+      :message="t('deleteModal.message')"
+      :open="postPendingDelete !== null"
+      :pending="isDeleting"
+      :title="t('deleteModal.title')"
+      @cancel="closeDeleteModal"
+      @confirm="confirmDelete"
+    />
   </section>
 </template>
