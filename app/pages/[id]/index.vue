@@ -1,7 +1,10 @@
 <script setup lang="ts">
 const route = useRoute()
-const { findPost } = usePosts()
+const { deletePost, findPost } = usePosts()
 const { t } = useLocale()
+const isDeleteModalOpen = shallowRef(false)
+const isDeleting = shallowRef(false)
+const deleteError = shallowRef('')
 
 const postId = computed(() => Number(route.params.id))
 const { data: post } = await useAsyncData(`post-${postId.value}`, () =>
@@ -19,6 +22,37 @@ if (!post.value) {
     statusCode: 404,
     statusMessage: t('errors.postNotFound')
   })
+}
+
+function openDeleteModal() {
+  deleteError.value = ''
+  isDeleteModalOpen.value = true
+}
+
+function closeDeleteModal() {
+  if (isDeleting.value) {
+    return
+  }
+
+  isDeleteModalOpen.value = false
+  deleteError.value = ''
+}
+
+async function confirmDelete() {
+  isDeleting.value = true
+  deleteError.value = ''
+
+  try {
+    await deletePost(postId.value)
+    await navigateTo('/')
+  } catch (deletePostError) {
+    deleteError.value =
+      deletePostError instanceof Error
+        ? deletePostError.message
+        : t('errors.deletePostFailed')
+  } finally {
+    isDeleting.value = false
+  }
 }
 </script>
 
@@ -43,9 +77,14 @@ if (!post.value) {
           </h1>
         </div>
 
-        <UiBaseButton :to="`/${post.id}/edit`">
-          {{ t('actions.edit') }}
-        </UiBaseButton>
+        <div class="flex items-center gap-3">
+          <UiBaseButton :to="`/${post.id}/edit`">
+            {{ t('actions.edit') }}
+          </UiBaseButton>
+          <UiBaseButton type="button" @click="openDeleteModal">
+            {{ t('actions.delete') }}
+          </UiBaseButton>
+        </div>
       </div>
     </div>
 
@@ -54,5 +93,17 @@ if (!post.value) {
         {{ post.body }}
       </p>
     </div>
+
+    <UiConfirmModal
+      :cancel-label="t('actions.no')"
+      :confirm-label="t('actions.yes')"
+      :error="deleteError"
+      :message="t('deleteModal.message')"
+      :open="isDeleteModalOpen"
+      :pending="isDeleting"
+      :title="t('deleteModal.title')"
+      @cancel="closeDeleteModal"
+      @confirm="confirmDelete"
+    />
   </article>
 </template>

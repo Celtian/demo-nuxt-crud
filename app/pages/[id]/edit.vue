@@ -2,8 +2,11 @@
 import type { PostInput } from '~/composables/usePosts'
 
 const route = useRoute()
-const { findPost, updatePost } = usePosts()
+const { deletePost, findPost, updatePost } = usePosts()
 const { t } = useLocale()
+const isDeleteModalOpen = shallowRef(false)
+const isDeleting = shallowRef(false)
+const deleteError = shallowRef('')
 
 const postId = computed(() => Number(route.params.id))
 const { data: post } = await useAsyncData(`post-${postId.value}-edit`, () =>
@@ -38,6 +41,37 @@ async function handleSubmit(input: PostInput) {
 
   await navigateTo(`/${updatedPost.id}`)
 }
+
+function openDeleteModal() {
+  deleteError.value = ''
+  isDeleteModalOpen.value = true
+}
+
+function closeDeleteModal() {
+  if (isDeleting.value) {
+    return
+  }
+
+  isDeleteModalOpen.value = false
+  deleteError.value = ''
+}
+
+async function confirmDelete() {
+  isDeleting.value = true
+  deleteError.value = ''
+
+  try {
+    await deletePost(postId.value)
+    await navigateTo('/')
+  } catch (deletePostError) {
+    deleteError.value =
+      deletePostError instanceof Error
+        ? deletePostError.message
+        : t('errors.deletePostFailed')
+  } finally {
+    isDeleting.value = false
+  }
+}
 </script>
 
 <template>
@@ -49,9 +83,16 @@ async function handleSubmit(input: PostInput) {
       >
         {{ t('actions.backToDetail') }}
       </NuxtLink>
-      <h1 class="mt-3 text-2xl font-semibold text-slate-950">
-        {{ t('pages.edit.heading') }}
-      </h1>
+      <div
+        class="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <h1 class="text-2xl font-semibold text-slate-950">
+          {{ t('pages.edit.heading') }}
+        </h1>
+        <UiBaseButton type="button" @click="openDeleteModal">
+          {{ t('actions.delete') }}
+        </UiBaseButton>
+      </div>
     </div>
 
     <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
@@ -61,5 +102,17 @@ async function handleSubmit(input: PostInput) {
         @submit="handleSubmit"
       />
     </div>
+
+    <UiConfirmModal
+      :cancel-label="t('actions.no')"
+      :confirm-label="t('actions.yes')"
+      :error="deleteError"
+      :message="t('deleteModal.message')"
+      :open="isDeleteModalOpen"
+      :pending="isDeleting"
+      :title="t('deleteModal.title')"
+      @cancel="closeDeleteModal"
+      @confirm="confirmDelete"
+    />
   </section>
 </template>
