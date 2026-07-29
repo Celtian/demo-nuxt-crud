@@ -11,10 +11,11 @@
 
 ## ⚙️ Installation
 
-Definitely works with Node `24` from `.nvmrc`. Package engines allow Node `^20.19.0 || >=22.12.0` and npm `>=10.0.0`.
+Definitely works with Node `24` from `.nvmrc` and Bun `1.3.14` from `package.json`.
+Package engines allow Node `^24.0.0` and Bun `>=1.3.14`.
 
 ```sh
-npm install
+bun install
 ```
 
 Consider installing VS Code with the recommended extensions in `.vscode/extensions.json` before you start.
@@ -26,31 +27,31 @@ Consider using `WSL` if you are developing on `Windows` to prevent unsupported c
 Start the development server on `http://localhost:3000`.
 
 ```sh
-npm run dev
+bun run dev
 ```
 
 ## 🏗️ Build
 
 ```sh
-npm run build
+bun run build
 ```
 
 ## 👀 Preview
 
 ```sh
-npm run preview
+bun run preview
 ```
 
 ## 🔎 Lint
 
 ```sh
-npm run lint
+bun run lint
 ```
 
 ## 🧹 Format
 
 ```sh
-npm run format
+bun run format
 ```
 
 ## 🚀 Deploy

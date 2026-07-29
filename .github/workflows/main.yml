@@ -17,12 +17,15 @@ jobs:
 
     steps:
       - name: 🗜️ Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
-      - name: 🗜️ Setup node version
-        uses: actions/setup-node@v6
+      - name: 🗜️ Setup Node
+        uses: actions/setup-node@v6.4.0
         with:
-          node-version: 24
+          node-version-file: .nvmrc
+
+      - name: 🗜️ Setup Bun
+        uses: oven-sh/setup-bun@v2
 
       - name: 🛠️ Set git info
         uses: ./.github/actions/git-info
@@ -31,15 +34,15 @@ jobs:
         uses: ./.github/actions/cached-deps
 
       - name: 🧹 Lint
-        run: npm run lint
+        run: bun run lint
 
       - name: 📦 Generate demo app
-        run: npm run generate
+        run: bun run generate
         env:
           NUXT_APP_BASE_URL: /demo-nuxt-crud/
 
       - name: 🚀 Deploy Github Pages
-        uses: peaceiris/actions-gh-pages@v4
+        uses: peaceiris/actions-gh-pages@v4.1.0
         with:
           deploy_key: ${{ secrets.ACTIONS_DEPLOY_KEY }}
           publish_branch: gh-pages

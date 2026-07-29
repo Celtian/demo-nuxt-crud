@@ -5,7 +5,7 @@
 - Use the installed `vite` skill for Vite config, plugins, build, preview, and dev-server changes.
 - Prefer Nuxt patterns and auto-imports already used by this project.
 - Prefer Vue 3 Composition API with `<script setup lang="ts">`.
-- Run `npm run lint` for code changes when practical.
-- Run `npm run format:check` for documentation, JSON, CSS, and code formatting changes.
+- Run `bun run lint` for code changes when practical.
+- Run `bun run format:check` for documentation, JSON, CSS, and code formatting changes.
 - Do not add or broaden ESLint disable comments unless explicitly requested.
 - If lint fails on pre-existing or unrelated warnings, report those separately instead of suppressing them.

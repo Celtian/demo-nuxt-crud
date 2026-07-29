@@ -1,5 +1,5 @@
 name: Get & Cache Dependencies
-description: Get dependencies via npm and cache them
+description: Get dependencies via Bun and cache them
 inputs:
   caching:
     description: Whether to cache dependencies or not
@@ -15,22 +15,22 @@ runs:
     - name: Cache dependencies
       if: inputs.caching == 'true'
       id: cache
-      uses: actions/cache@v6
+      uses: actions/cache@v6.1.0
       with:
         path: node_modules
-        key: ${{ runner.os }}-npm-${{ hashFiles('**/package-lock.json') }}
+        key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock', '**/package.json') }}
         restore-keys: |
-          ${{ runner.os }}-npm-
+          ${{ runner.os }}-bun-
           ${{ runner.os }}-
 
     - name: Install
       if: steps.cache.outputs.cache-hit != 'true' || inputs.caching != 'true'
       id: install
-      run: npm ci
+      run: bun install --frozen-lockfile
       shell: bash
 
     - name: Prepare Nuxt
       if: steps.cache.outputs.cache-hit == 'true' && inputs.caching == 'true'
       id: prepare
-      run: npm run postinstall --if-present
+      run: bun run postinstall
       shell: bash
