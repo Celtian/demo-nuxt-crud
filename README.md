@@ -11,8 +11,8 @@
 
 ## ⚙️ Installation
 
-Definitely works with Node `24` from `.nvmrc` and Bun `1.3.14` from `package.json`.
-Package engines allow Node `^24.0.0` and Bun `>=1.3.14`.
+Definitely works with Node `24` from `.nvmrc` and Bun `1.4.5` from `package.json`.
+Package engines allow Node `^24.0.0` and Bun `>=1.4.5`.
 
 ```sh
 bun install
